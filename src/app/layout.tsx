@@ -19,7 +19,7 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Supercursos",
-  description: "Plataforma de treinamento técnico Supercursos",
+  description: "Plataforma de estudos para concursos na área da educação Supercursos",
 };
 
 export default async function RootLayout({

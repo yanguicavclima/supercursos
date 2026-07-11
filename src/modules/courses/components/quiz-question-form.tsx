@@ -82,7 +82,7 @@ export function QuizQuestionForm({
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ex.: Qual é a tensão padrão da rede elétrica residencial no Brasil?"
+          placeholder="Ex.: Quantas competências gerais a BNCC estabelece para a Educação Básica?"
           rows={2}
           className="min-h-[4.5rem] w-full resize-y rounded-md border border-input bg-background p-2.5 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />

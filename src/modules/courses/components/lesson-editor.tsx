@@ -199,7 +199,7 @@ export function LessonEditor({
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex.: Riscos elétricos e como preveni-los"
+            placeholder="Ex.: Concordância verbal e nominal"
           />
         </div>
         <Button size="lg" className="min-h-11 shrink-0" onClick={handleSave} disabled={isPending}>

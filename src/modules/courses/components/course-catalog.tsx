@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Select } from "@/components/ui/select";
 import { CourseCard } from "./course-card";
 import type { CourseSummary } from "../courses.service";
 
@@ -43,25 +43,19 @@ export function CourseCatalog({ courses }: { courses: CourseSummary[] }) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            active={category === null}
-            onClick={() => setCategory(null)}
-            activeClassName="bg-brand-navy text-white"
-          >
-            Todas categorias
-          </FilterChip>
+        <Select
+          value={category ?? ""}
+          onChange={(event) => setCategory(event.target.value || null)}
+          aria-label="Filtrar por categoria"
+          className="h-11 w-full sm:w-56"
+        >
+          <option value="">Todas categorias</option>
           {categories.map((courseCategory) => (
-            <FilterChip
-              key={courseCategory}
-              active={category === courseCategory}
-              onClick={() => setCategory(category === courseCategory ? null : courseCategory)}
-              activeClassName="bg-brand-navy text-white"
-            >
+            <option key={courseCategory} value={courseCategory}>
               {courseCategory}
-            </FilterChip>
+            </option>
           ))}
-        </div>
+        </Select>
       </div>
 
       {filteredCourses.length === 0 ? (
@@ -79,30 +73,5 @@ export function CourseCatalog({ courses }: { courses: CourseSummary[] }) {
         </div>
       )}
     </div>
-  );
-}
-
-function FilterChip({
-  active,
-  onClick,
-  activeClassName,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  activeClassName: string;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "min-h-11 shrink-0 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-all",
-        active ? activeClassName : "bg-muted text-muted-foreground hover:bg-secondary hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
   );
 }

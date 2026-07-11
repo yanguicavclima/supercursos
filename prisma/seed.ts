@@ -56,67 +56,67 @@ type QuizQuestionSeed = {
 
 const COURSE_A: CourseSeed = {
   id: "11111111-0000-0000-0000-000000000000",
-  title: "Fundamentos de Instalações Elétricas",
+  title: "Fundamentos da Língua Portuguesa",
   description:
-    "Aprenda os conceitos essenciais para projetar, executar e manter instalações elétricas residenciais com segurança.",
-  category: "Elétrica",
+    "Revise gramática, interpretação de texto e ortografia com foco na prática de sala de aula e na preparação de aulas mais claras.",
+  category: "Língua Portuguesa",
   coverImageUrl: COVER_A,
   modules: [
     {
       id: "11111111-0000-0000-0001-000000000000",
-      title: "Segurança em Instalações Elétricas",
+      title: "Gramática Essencial",
       order: 1,
       lessons: [
         {
           id: "11111111-0000-0000-0001-000000000001",
-          title: "Riscos elétricos e como preveni-los",
+          title: "Classes de palavras e suas funções",
           order: 1,
           content:
-            "A eletricidade é essencial no dia a dia, mas apresenta riscos reais quando manuseada sem os cuidados adequados: choques, curtos-circuitos e incêndios.\n\n" +
+            "Reconhecer a classe gramatical de uma palavra é o primeiro passo para entender como ela se comporta na frase.\n\n" +
             `[youtube_video](${YOUTUBE_SAMPLE_URL})\n\n` +
-            "## Principais riscos\n\n- Choque elétrico por contato direto ou indireto\n- Arco elétrico\n- Incêndio por sobrecarga\n\nNas próximas aulas, você vai aprender a identificar e mitigar cada um desses riscos.",
+            "## Principais classes\n\n- Substantivo e adjetivo\n- Verbo e advérbio\n- Preposição e conjunção\n\nNas próximas aulas, você vai aprender a aplicar cada uma dessas classes na concordância e na regência.",
         },
         {
           id: "11111111-0000-0000-0001-000000000002",
-          title: "Equipamentos de Proteção Individual (EPIs)",
+          title: "Concordância verbal e nominal",
           order: 2,
           content:
-            "Antes de qualquer intervenção elétrica, o uso correto de EPIs é obrigatório.\n\n## EPIs essenciais\n\n1. Luvas isolantes\n2. Óculos de proteção\n3. Calçado isolante\n4. Vestimenta antichama\n\nCada EPI deve ser inspecionado antes do uso e substituído ao primeiro sinal de dano.",
+            "A concordância garante que verbo e substantivo/adjetivo estejam em harmonia de número, gênero e pessoa.\n\n## Casos essenciais\n\n1. Sujeito composto anteposto ao verbo\n2. Concordância com pronomes de tratamento\n3. Concordância com expressões partitivas\n4. Concordância ideológica (silepse)\n\nCada caso deve ser reconhecido no texto antes de ser corrigido.",
         },
         {
           id: "11111111-0000-0000-0001-000000000003",
-          title: "Desenergização segura de circuitos",
+          title: "Regência verbal e nominal",
           order: 3,
           content:
-            "Antes de intervir em qualquer instalação, siga sempre a sequência: desligar, bloquear, sinalizar e testar a ausência de tensão.\n\nEssa prática, conhecida como LOTO (*Lockout/Tagout*), evita que o circuito seja religado acidentalmente durante o serviço.",
+            "Regência é a relação de dependência entre um termo regente (verbo ou nome) e seu complemento, com ou sem preposição.\n\nDominar a regência evita erros comuns, como \"assistir o filme\" no lugar de \"assistir ao filme\" na norma-padrão.",
         },
       ],
     },
     {
       id: "11111111-0000-0000-0002-000000000000",
-      title: "Circuitos Residenciais Básicos",
+      title: "Interpretação e Produção Textual",
       order: 2,
       lessons: [
         {
           id: "11111111-0000-0000-0002-000000000001",
-          title: "Tensão, corrente e potência",
+          title: "Estratégias de leitura e interpretação de texto",
           order: 1,
           content:
-            "Os três pilares da eletrotécnica: tensão (V), corrente (A) e potência (W), relacionados pela Lei de Ohm e pela fórmula de potência elétrica.\n\n```\nP = V x I\nV = R x I\n```\n\nEntender essas grandezas é fundamental para dimensionar qualquer circuito residencial.",
+            "Interpretar um texto vai além de decodificar palavras: envolve inferência, contextualização e identificação da intenção do autor.\n\n```\nLeitura = decodificação + inferência + contexto\n```\n\nEssas estratégias são a base para qualquer atividade de compreensão leitora.",
         },
         {
           id: "11111111-0000-0000-0002-000000000002",
-          title: "Disjuntores e dispositivos de proteção",
+          title: "Coesão e coerência textual",
           order: 2,
           content:
-            "Disjuntores termomagnéticos, DRs e DPS protegem pessoas e equipamentos contra sobrecorrentes, fugas de corrente e surtos.\n\n## Quando cada um atua\n\n- **Disjuntor termomagnético**: sobrecarga e curto-circuito\n- **DR (Dispositivo Diferencial Residual)**: fuga de corrente para a terra\n- **DPS (Dispositivo de Proteção contra Surtos)**: picos de tensão, como descargas atmosféricas",
+            "Coesão e coerência garantem que um texto seja compreendido como uma unidade de sentido, e não como frases soltas.\n\n## Elementos de coesão\n\n- **Referencial**: pronomes e retomadas\n- **Sequencial**: conectivos e conjunções\n- **Lexical**: sinônimos e repetições intencionais",
         },
         {
           id: "11111111-0000-0000-0002-000000000003",
-          title: "Aterramento residencial",
+          title: "Tipologias e gêneros textuais",
           order: 3,
           content:
-            "O aterramento cria um caminho seguro para correntes de fuga, reduzindo drasticamente o risco de choque.\n\nO condutor terra é identificado pela cor verde ou verde-amarelo e deve estar presente em toda tomada e equipamento metálico da instalação.",
+            "Narração, descrição, dissertação, injunção e exposição são as tipologias textuais clássicas — cada gênero (bula, notícia, conto, artigo) combina uma ou mais dessas tipologias.\n\nReconhecer a tipologia dominante ajuda o aluno a antecipar a estrutura do texto.",
         },
       ],
       quiz: {
@@ -124,35 +124,39 @@ const COURSE_A: CourseSeed = {
         questions: [
           {
             id: "11111111-0000-0000-0002-000000000991",
-            question: "Qual é a tensão padrão residencial no Brasil?",
-            options: ["110V ou 220V", "440V", "12V", "24V"],
+            question: "O que caracteriza a coesão textual?",
+            options: [
+              "A conexão gramatical entre as partes do texto, feita por pronomes e conectivos",
+              "O uso exclusivo de frases curtas",
+              "A ausência de pontuação",
+              "O uso apenas de verbos no presente",
+            ],
             correctIndex: 0,
             explanation:
-              "No Brasil, a tensão residencial padrão é 110V ou 220V, dependendo da região.",
+              "Coesão é a conexão gramatical entre as partes do texto, geralmente feita por pronomes, conjunções e outros conectivos.",
             order: 1,
           },
           {
             id: "11111111-0000-0000-0002-000000000992",
-            question: "O que é um disjuntor?",
-            options: [
-              "Um dispositivo de proteção contra sobrecarga e curto-circuito",
-              "Um tipo de lâmpada",
-              "Um cabo condutor",
-              "Um transformador de tensão",
-            ],
+            question: "Qual é a tipologia predominante em uma bula de remédio?",
+            options: ["Injuntiva (instrucional)", "Narrativa", "Poética", "Dialógica"],
             correctIndex: 0,
             explanation:
-              "O disjuntor protege o circuito contra sobrecorrentes, desarmando automaticamente.",
+              "A bula orienta o leitor com instruções de uso, o que caracteriza a tipologia injuntiva.",
             order: 2,
           },
           {
             id: "11111111-0000-0000-0002-000000000993",
-            question:
-              "Qual cor de fio é convencionalmente usada para o condutor terra?",
-            options: ["Verde ou verde-amarelo", "Vermelho", "Azul", "Preto"],
-            correctIndex: 0,
+            question: "Assinale o exemplo de concordância verbal correta:",
+            options: [
+              "Fazem dois anos que ela se formou.",
+              "Faz dois anos que ela se formou.",
+              "Fazem dois ano que ela se formou.",
+              "Faziam dois anos que ela se formou, agora.",
+            ],
+            correctIndex: 1,
             explanation:
-              "A cor verde ou verde-amarelo é padronizada internacionalmente para o condutor de proteção (terra).",
+              "Na indicação de tempo decorrido, o verbo \"fazer\" é impessoal e permanece na 3ª pessoa do singular.",
             order: 3,
           },
         ],
@@ -160,22 +164,22 @@ const COURSE_A: CourseSeed = {
     },
     {
       id: "11111111-0000-0000-0003-000000000000",
-      title: "Leitura de Diagramas Elétricos",
+      title: "Ortografia e Pontuação",
       order: 3,
       lessons: [
         {
           id: "11111111-0000-0000-0003-000000000001",
-          title: "Símbolos elétricos essenciais",
+          title: "Regras de acentuação gráfica",
           order: 1,
           content:
-            "Todo diagrama elétrico usa uma linguagem simbólica padronizada. Reconhecer os símbolos de tomadas, interruptores, disjuntores e luminárias é o primeiro passo para interpretar qualquer projeto.",
+            "Toda língua escrita segue convenções para marcar a sílaba tônica. Reconhecer oxítonas, paroxítonas e proparoxítonas é o primeiro passo para acentuar corretamente.",
         },
         {
           id: "11111111-0000-0000-0003-000000000002",
-          title: "Interpretando um projeto residencial completo",
+          title: "Uso da vírgula e demais sinais de pontuação",
           order: 2,
           content:
-            "Com os símbolos dominados, você já consegue seguir um diagrama unifilar do quadro de distribuição até o último ponto de consumo da instalação.",
+            "Com as regras dominadas, você já consegue pontuar corretamente orações intercaladas, apostos e enumerações em qualquer texto.",
         },
       ],
     },
@@ -184,39 +188,39 @@ const COURSE_A: CourseSeed = {
 
 const COURSE_B: CourseSeed = {
   id: "22222222-0000-0000-0000-000000000000",
-  title: "Automação Industrial com CLP",
+  title: "Introdução à BNCC",
   description:
-    "Domine os fundamentos de Controladores Lógicos Programáveis (CLPs) e a programação em linguagem Ladder para automação de processos industriais.",
-  category: "Automação",
+    "Domine os fundamentos da Base Nacional Comum Curricular (BNCC) e aprenda a aplicar suas competências e habilidades no planejamento de aulas.",
+  category: "BNCC",
   coverImageUrl: COVER_B,
   modules: [
     {
       id: "22222222-0000-0000-0001-000000000000",
-      title: "Introdução a CLPs",
+      title: "Fundamentos da BNCC",
       order: 1,
       lessons: [
         {
           id: "22222222-0000-0000-0001-000000000001",
-          title: "O que é um CLP e onde ele é usado",
+          title: "O que é a BNCC e por que ela existe",
           order: 1,
           content:
-            "Um Controlador Lógico Programável (CLP) é um computador industrial robusto, projetado para automatizar processos em ambientes hostis.\n\n" +
+            "A Base Nacional Comum Curricular (BNCC) é um documento normativo que define as aprendizagens essenciais que todo aluno da Educação Básica deve desenvolver.\n\n" +
             `[youtube_video](${YOUTUBE_SAMPLE_URL})\n\n` +
-            "CLPs estão presentes em linhas de montagem, estações de tratamento de água, elevadores e praticamente qualquer processo industrial automatizado.",
+            "A BNCC está presente no planejamento de aulas, na escolha de materiais didáticos e em praticamente todo processo de avaliação escolar.",
         },
         {
           id: "22222222-0000-0000-0001-000000000002",
-          title: "Arquitetura de entradas e saídas (I/O)",
+          title: "Competências gerais da Educação Básica",
           order: 2,
           content:
-            "Um CLP recebe sinais de sensores através de suas entradas (I) e comanda atuadores através de suas saídas (O), digitais ou analógicas.",
+            "A BNCC define dez competências gerais, que articulam conhecimentos, habilidades, atitudes e valores para a formação integral do aluno.",
         },
         {
           id: "22222222-0000-0000-0001-000000000003",
-          title: "Ciclo de varredura (scan cycle)",
+          title: "Estrutura por etapas e áreas de conhecimento",
           order: 3,
           content:
-            "O CLP executa continuamente três etapas: leitura das entradas, processamento do programa e atualização das saídas — o chamado ciclo de varredura.",
+            "O documento organiza a Educação Infantil, o Ensino Fundamental e o Ensino Médio em áreas de conhecimento, cada uma com competências e habilidades específicas.",
         },
       ],
       quiz: {
@@ -224,41 +228,40 @@ const COURSE_B: CourseSeed = {
         questions: [
           {
             id: "22222222-0000-0000-0001-000000000991",
-            question: "O que significa CLP?",
+            question: "O que significa BNCC?",
             options: [
-              "Controlador Lógico Programável",
-              "Circuito Lógico Paralelo",
-              "Cabo de Ligação Programável",
-              "Comando Local de Potência",
+              "Base Nacional Comum Curricular",
+              "Boletim Nacional de Competências Curriculares",
+              "Base Normativa de Currículos e Conteúdos",
+              "Board Nacional de Coordenação Curricular",
             ],
             correctIndex: 0,
             explanation:
-              "CLP é a sigla para Controlador Lógico Programável, o cérebro dos sistemas de automação industrial.",
+              "BNCC é a sigla para Base Nacional Comum Curricular, documento que orienta o currículo em todo o Brasil.",
             order: 1,
           },
           {
             id: "22222222-0000-0000-0001-000000000992",
-            question:
-              "Qual linguagem é mais tradicionalmente usada para programar CLPs?",
-            options: ["Ladder", "Python", "HTML", "SQL"],
+            question: "Quantas competências gerais a BNCC estabelece?",
+            options: ["Dez", "Cinco", "Vinte", "Três"],
             correctIndex: 0,
             explanation:
-              "A linguagem Ladder é a mais tradicional e amplamente usada na programação de CLPs.",
+              "A BNCC define dez competências gerais para toda a Educação Básica.",
             order: 2,
           },
           {
             id: "22222222-0000-0000-0001-000000000993",
             question:
-              "Um CLP substitui, na automação moderna, principalmente:",
+              "A BNCC substitui, na prática pedagógica moderna, principalmente:",
             options: [
-              "Painéis de relés eletromecânicos",
-              "Placas de vídeo",
-              "Roteadores de rede",
-              "Baterias industriais",
+              "Currículos regionais dispersos e sem parâmetro comum",
+              "Os livros didáticos",
+              "Os planos de aula individuais dos professores",
+              "O calendário letivo",
             ],
             correctIndex: 0,
             explanation:
-              "CLPs surgiram para substituir os complexos painéis de relés eletromecânicos usados antes da automação digital.",
+              "A BNCC surgiu para estabelecer um parâmetro comum, substituindo a dispersão de currículos regionais sem alinhamento nacional.",
             order: 3,
           },
         ],
@@ -266,29 +269,29 @@ const COURSE_B: CourseSeed = {
     },
     {
       id: "22222222-0000-0000-0002-000000000000",
-      title: "Programação Ladder",
+      title: "Aplicando a BNCC em Sala de Aula",
       order: 2,
       lessons: [
         {
           id: "22222222-0000-0000-0002-000000000001",
-          title: "Contatos e bobinas",
+          title: "Planejamento de aulas alinhado às habilidades da BNCC",
           order: 1,
           content:
-            "A lógica Ladder é construída a partir de contatos (condições) e bobinas (saídas), organizados em degraus que se assemelham a uma escada — daí o nome.",
+            "Cada habilidade da BNCC é identificada por um código (ex.: EF67LP08) que orienta diretamente o planejamento de aulas e atividades.",
         },
         {
           id: "22222222-0000-0000-0002-000000000002",
-          title: "Temporizadores e contadores",
+          title: "Avaliação por competências",
           order: 2,
           content:
-            "Temporizadores (TON, TOF) e contadores (CTU, CTD) permitem criar lógicas que dependem do tempo ou de eventos repetidos, essenciais em quase todo processo automatizado.",
+            "Avaliar por competências significa observar não só o conteúdo memorizado, mas a capacidade do aluno de mobilizar conhecimentos, habilidades e atitudes em situações reais.",
         },
         {
           id: "22222222-0000-0000-0002-000000000003",
-          title: "Boas práticas de programação Ladder",
+          title: "Boas práticas de adequação curricular",
           order: 3,
           content:
-            "Comente seus degraus, use nomes de tags descritivos e organize o programa em rotinas menores — isso facilita manutenção futura por qualquer técnico da equipe.",
+            "Adapte o currículo local à BNCC de forma gradual, use rubricas claras e organize o planejamento em ciclos menores — isso facilita ajustes futuros por toda a equipe pedagógica.",
         },
       ],
     },
@@ -297,31 +300,31 @@ const COURSE_B: CourseSeed = {
 
 const COURSE_C: CourseSeed = {
   id: "33333333-0000-0000-0000-000000000000",
-  title: "Eficiência Energética em Sistemas Fotovoltaicos",
+  title: "Redação para Exames e Concursos",
   description:
-    "Aprenda a dimensionar, instalar e manter sistemas de energia solar fotovoltaica com foco em eficiência e diagnóstico de falhas.",
-  category: "Elétrica",
+    "Aprenda a estruturar, argumentar e revisar redações dissertativo-argumentativas com foco em exames como o ENEM e concursos públicos.",
+  category: "Redação",
   coverImageUrl: COVER_C,
   modules: [
     {
       id: "33333333-0000-0000-0001-000000000000",
-      title: "Dimensionamento de Sistemas Solares",
+      title: "Estrutura da Redação Dissertativo-Argumentativa",
       order: 1,
       lessons: [
         {
           id: "33333333-0000-0000-0001-000000000001",
-          title: "Irradiância solar e geração de energia",
+          title: "Introdução, desenvolvimento e conclusão",
           order: 1,
           content:
-            "A irradiância solar — a potência de radiação recebida por metro quadrado — determina diretamente o potencial de geração de um sistema fotovoltaico em cada região.\n\n" +
+            "A estrutura clássica em três partes organiza o raciocínio do leitor e é exigida pela maioria das bancas e exames.\n\n" +
             `[youtube_video](${YOUTUBE_SAMPLE_URL})`,
         },
         {
           id: "33333333-0000-0000-0001-000000000002",
-          title: "Calculando o número de painéis necessários",
+          title: "Como construir uma tese clara e defensável",
           order: 2,
           content:
-            "O dimensionamento correto cruza o consumo médio mensal de energia do cliente com a irradiância local e a eficiência dos painéis disponíveis no mercado.",
+            "A tese correta apresenta um ponto de vista sobre o tema e é sustentada por argumentos consistentes ao longo do desenvolvimento do texto.",
         },
       ],
       quiz: {
@@ -329,61 +332,61 @@ const COURSE_C: CourseSeed = {
         questions: [
           {
             id: "33333333-0000-0000-0001-000000000991",
-            question: "O que é irradiância solar?",
+            question: "O que é a tese de uma redação dissertativo-argumentativa?",
             options: [
-              "A potência de radiação solar recebida por unidade de área",
-              "A quantidade de painéis instalados",
-              "A tensão gerada por um painel",
-              "O ângulo de inclinação do telhado",
+              "O ponto de vista do autor sobre o tema, defendido ao longo do texto",
+              "A quantidade de parágrafos do texto",
+              "O título da redação",
+              "A citação usada na introdução",
             ],
             correctIndex: 0,
             explanation:
-              "Irradiância solar é a potência de radiação solar incidente por unidade de área, medida em W/m².",
+              "A tese é o ponto de vista do autor sobre o tema, que deve ser sustentado por argumentos ao longo do texto.",
             order: 1,
           },
           {
             id: "33333333-0000-0000-0001-000000000992",
             question:
-              "Qual é a função de um inversor em um sistema fotovoltaico?",
+              "Qual é a função da proposta de intervenção no modelo do ENEM?",
             options: [
-              "Converter corrente contínua (CC) em corrente alternada (CA)",
-              "Armazenar energia solar",
-              "Aumentar a irradiância solar",
-              "Filtrar a água de resfriamento dos painéis",
+              "Apresentar uma solução viável e detalhada para o problema discutido",
+              "Resumir os argumentos usados",
+              "Repetir a tese da introdução",
+              "Listar apenas as fontes consultadas",
             ],
             correctIndex: 0,
             explanation:
-              "O inversor converte a energia CC gerada pelos painéis em CA, compatível com a rede elétrica.",
+              "A proposta de intervenção deve apresentar uma solução viável e detalhada, com agente, ação, meio e finalidade.",
             order: 2,
           },
           {
             id: "33333333-0000-0000-0001-000000000993",
             question:
-              "O dimensionamento de um sistema fotovoltaico deve considerar principalmente:",
+              "Uma boa introdução dissertativo-argumentativa deve conter principalmente:",
             options: [
-              "Consumo médio de energia do local e irradiância da região",
-              "Apenas a cor do telhado",
-              "Apenas o número de moradores",
-              "Apenas o preço dos painéis",
+              "Contextualização do tema e apresentação clara da tese",
+              "Apenas uma citação famosa",
+              "Apenas o resumo da conclusão",
+              "Apenas dados estatísticos sem contexto",
             ],
             correctIndex: 0,
             explanation:
-              "O dimensionamento correto depende do consumo médio de energia e da irradiância solar disponível na região.",
+              "A introdução deve contextualizar o tema e apresentar claramente a tese que será defendida no desenvolvimento.",
             order: 3,
           },
           {
             id: "33333333-0000-0000-0001-000000000994",
             question:
-              "O que é o efeito de sombreamento parcial em um painel solar?",
+              "O que é a repetição desnecessária de ideias em uma redação?",
             options: [
-              "Redução significativa na geração de energia do painel afetado",
-              "Aumento da eficiência do painel",
-              "Não tem nenhum efeito",
-              "Aumenta a vida útil do painel",
+              "Um problema que compromete a progressão textual e reduz a nota",
+              "Uma técnica recomendada de reforço argumentativo",
+              "Não tem nenhum efeito na avaliação",
+              "Aumenta a clareza do texto",
             ],
             correctIndex: 0,
             explanation:
-              "O sombreamento parcial pode reduzir drasticamente a geração de energia, mesmo cobrindo pequena parte do painel.",
+              "A repetição desnecessária compromete a progressão textual e é penalizada na maioria dos critérios de correção.",
             order: 4,
           },
         ],
@@ -391,29 +394,29 @@ const COURSE_C: CourseSeed = {
     },
     {
       id: "33333333-0000-0000-0002-000000000000",
-      title: "Manutenção e Diagnóstico",
+      title: "Revisão e Aperfeiçoamento do Texto",
       order: 2,
       lessons: [
         {
           id: "33333333-0000-0000-0002-000000000001",
-          title: "Limpeza e inspeção periódica de painéis",
+          title: "Erros comuns que reduzem a nota",
           order: 1,
           content:
-            "Poeira, folhas e sujeira acumulada podem reduzir a geração de energia em até 20%. Uma rotina de limpeza trimestral é recomendada na maioria das regiões.",
+            "Fuga do tema, tangenciamento e ausência de proposta de intervenção podem reduzir drasticamente a nota final, mesmo em textos bem escritos.",
         },
         {
           id: "33333333-0000-0000-0002-000000000002",
-          title: "Diagnóstico de falhas comuns",
+          title: "Técnicas de revisão e coesão argumentativa",
           order: 2,
           content:
-            "Quedas repentinas de geração, erros no inversor e disjuntores desarmando com frequência são sinais que merecem investigação imediata.",
+            "Reler o texto em voz alta, verificar a progressão dos parágrafos e eliminar redundâncias são práticas essenciais na revisão final.",
         },
         {
           id: "33333333-0000-0000-0002-000000000003",
-          title: "Monitoramento remoto de sistemas fotovoltaicos",
+          title: "Analisando redações nota mil",
           order: 3,
           content:
-            "Plataformas de monitoramento permitem acompanhar a geração de energia em tempo real e identificar quedas de desempenho antes que o cliente perceba.",
+            "Plataformas de correção e bancos de redações modelo permitem comparar sua estrutura argumentativa com textos avaliados com a nota máxima.",
         },
       ],
     },
@@ -422,51 +425,51 @@ const COURSE_C: CourseSeed = {
 
 const COURSE_D: CourseSeed = {
   id: "44444444-0000-0000-0000-000000000000",
-  title: "Normas de Segurança do Trabalho (NR-10)",
+  title: "Legislação Educacional Brasileira",
   description:
-    "Entenda os requisitos da NR-10 para garantir segurança em atividades com eletricidade, desde a prevenção até os procedimentos de emergência.",
-  category: "Elétrica",
+    "Entenda a LDB e o ECA para garantir os direitos dos estudantes, desde a matrícula até os procedimentos em situações de violação de direitos.",
+  category: "Legislação Educacional",
   coverImageUrl: null,
   modules: [
     {
       id: "44444444-0000-0000-0001-000000000000",
-      title: "Introdução à NR-10",
+      title: "Introdução à Legislação Educacional",
       order: 1,
       lessons: [
         {
           id: "44444444-0000-0000-0001-000000000001",
-          title: "Objetivo e campo de aplicação da NR-10",
+          title: "LDB: objetivo e campo de aplicação",
           order: 1,
           content:
-            "A NR-10 estabelece os requisitos mínimos para garantir a segurança de trabalhadores em instalações elétricas, em todas as suas etapas.",
+            "A Lei de Diretrizes e Bases da Educação (LDB) estabelece os requisitos mínimos para garantir o direito à educação em todas as suas etapas.",
         },
         {
           id: "44444444-0000-0000-0001-000000000002",
-          title: "Medidas de controle de risco elétrico",
+          title: "Direitos e deveres previstos no ECA",
           order: 2,
           content:
-            "A norma prioriza medidas de controle coletivas antes de recorrer a EPIs — sempre eliminando ou reduzindo o risco na origem, quando possível.",
+            "O Estatuto da Criança e do Adolescente prioriza medidas de proteção integral antes de recorrer a medidas disciplinares — sempre priorizando o melhor interesse do estudante, quando possível.",
         },
       ],
     },
     {
       id: "44444444-0000-0000-0002-000000000000",
-      title: "Procedimentos de Emergência",
+      title: "Aplicação Prática das Normas",
       order: 2,
       lessons: [
         {
           id: "44444444-0000-0000-0002-000000000001",
-          title: "Primeiros socorros em acidentes elétricos",
+          title: "Procedimentos de matrícula e permanência escolar",
           order: 1,
           content:
-            "O primeiro passo em qualquer acidente elétrico é garantir que a fonte de energia esteja desligada antes de prestar socorro à vítima.",
+            "O primeiro passo em qualquer caso de recusa de matrícula é garantir que a vaga seja assegurada antes de encaminhar o caso ao conselho tutelar.",
         },
         {
           id: "44444444-0000-0000-0002-000000000002",
-          title: "Planos de resposta a emergências",
+          title: "Como agir diante de situações de violação de direitos",
           order: 2,
           content:
-            "Toda instalação com risco elétrico deve ter um plano de resposta a emergências documentado, treinado e testado periodicamente com a equipe.",
+            "Toda escola deve ter um plano de encaminhamento a órgãos de proteção documentado, conhecido e testado periodicamente com a equipe pedagógica.",
         },
       ],
       quiz: {
@@ -475,45 +478,45 @@ const COURSE_D: CourseSeed = {
           {
             id: "44444444-0000-0000-0002-000000000991",
             question:
-              "Segundo a NR-10, o que deve ser feito antes de iniciar qualquer serviço em instalação elétrica?",
+              "Segundo a LDB, o que deve ser garantido antes de negar a matrícula de um aluno?",
             options: [
-              "Desenergização e verificação de ausência de tensão",
-              "Iniciar o serviço imediatamente",
-              "Aumentar a tensão do circuito",
-              "Ignorar o uso de EPIs",
+              "Verificação da documentação e encaminhamento formal em caso de pendência",
+              "A recusa imediata da matrícula",
+              "O aumento da mensalidade",
+              "Ignorar o direito à vaga",
             ],
             correctIndex: 0,
             explanation:
-              "A NR-10 exige a desenergização segura e verificação de ausência de tensão antes de qualquer intervenção.",
+              "A LDB exige verificação formal da documentação e encaminhamento adequado antes de qualquer recusa de matrícula.",
             order: 1,
           },
           {
             id: "44444444-0000-0000-0002-000000000992",
-            question: "O que é EPI no contexto de segurança elétrica?",
+            question: "O que é o ECA no contexto da legislação educacional?",
             options: [
-              "Equipamento de Proteção Individual",
-              "Equipamento de Produção Industrial",
-              "Estação de Ponto de Interrupção",
-              "Elemento de Proteção Interna",
+              "Estatuto da Criança e do Adolescente",
+              "Estatuto do Corpo Administrativo",
+              "Estação de Controle Acadêmico",
+              "Estrutura Curricular Anual",
             ],
             correctIndex: 0,
             explanation:
-              "EPI significa Equipamento de Proteção Individual, essencial para proteger o trabalhador de riscos elétricos.",
+              "ECA significa Estatuto da Criança e do Adolescente, essencial para proteger os direitos do estudante.",
             order: 2,
           },
           {
             id: "44444444-0000-0000-0002-000000000993",
             question:
-              "Em caso de choque elétrico em terceiros, a primeira ação segura é:",
+              "Em caso de suspeita de violação de direitos de um aluno, a primeira ação segura é:",
             options: [
-              "Desenergizar o circuito antes de tocar na vítima",
-              "Tocar imediatamente na vítima para socorrê-la",
+              "Acionar o conselho tutelar antes de tomar qualquer medida isolada",
+              "Resolver o caso sozinho, sem registro",
               "Ignorar a situação",
-              "Aumentar a tensão para religar o disjuntor",
+              "Aguardar o fim do ano letivo para agir",
             ],
             correctIndex: 0,
             explanation:
-              "Tocar em uma vítima de choque sem antes desenergizar o circuito coloca o socorrista em risco também.",
+              "Agir sozinho sem acionar o conselho tutelar expõe o estudante e a escola a riscos legais e de proteção.",
             order: 3,
           },
         ],
