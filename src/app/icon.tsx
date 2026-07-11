@@ -13,7 +13,7 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#23242d",
+          background: "#000096",
           borderRadius: 14,
           color: "#ffffff",
           fontSize: 38,
@@ -21,7 +21,7 @@ export default function Icon() {
           fontFamily: "sans-serif",
         }}
       >
-        W
+        S
       </div>
     ),
     { ...size },

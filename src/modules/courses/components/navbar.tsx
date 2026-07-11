@@ -27,7 +27,7 @@ export function Navbar() {
         <Link href="/courses" className="group flex min-h-11 items-center gap-2.5">
           <Logomark className="size-7 text-sm" />
           <span className="truncate font-heading text-[15px] font-bold tracking-tight text-foreground">
-            WattLearn<span className="text-brand-gold">House</span>
+            Super<span className="text-brand-gold">cursos</span>
           </span>
         </Link>
 

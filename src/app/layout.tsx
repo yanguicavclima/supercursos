@@ -18,8 +18,8 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WattLearnHouse",
-  description: "Plataforma de treinamento técnico WattLearnHouse",
+  title: "Supercursos",
+  description: "Plataforma de treinamento técnico Supercursos",
 };
 
 export default async function RootLayout({

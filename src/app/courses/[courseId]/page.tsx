@@ -33,29 +33,31 @@ export default async function CourseDetailPage({
           <Breadcrumb items={[{ label: "Cursos", href: "/courses" }, { label: course.title }]} />
         </div>
 
-        <div className="relative mb-8 overflow-hidden rounded-2xl bg-brand-navy">
+        <div className="relative mb-8 overflow-hidden rounded-2xl border border-border bg-card">
           {course.coverImageUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- arbitrary teacher-supplied URL, not restricted to next.config.ts remotePatterns
             <img
               src={course.coverImageUrl}
               alt=""
-              className="absolute inset-0 size-full object-cover opacity-20"
+              className="absolute inset-0 size-full object-cover opacity-10"
             />
           )}
           <div className="relative p-6 sm:p-8">
             <div className="mb-3 flex items-center gap-2">
-              <span className="text-xs font-medium text-white/60">{course.category}</span>
+              <span className="text-xs font-semibold text-brand-navy uppercase">
+                {course.category}
+              </span>
             </div>
-            <h1 className="mb-2 font-heading text-2xl leading-tight font-extrabold text-white sm:text-3xl">
+            <h1 className="mb-2 font-heading text-2xl leading-tight font-extrabold text-foreground sm:text-3xl">
               {course.title}
             </h1>
             {course.description && (
-              <p className="max-w-lg text-sm leading-relaxed text-white/70">
+              <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
                 {course.description}
               </p>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-white/70">
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <BookOpen className="size-3.5" />
                 {course.modules.length} módulos · {course.totalLessons} lições
@@ -69,14 +71,14 @@ export default async function CourseDetailPage({
             )}
 
             {course.progressPercent > 0 && (
-              <div className="mt-5 rounded-xl bg-white/10 p-4">
+              <div className="mt-5 rounded-xl bg-muted p-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-medium text-white">Seu progresso</span>
+                  <span className="text-sm font-medium text-foreground">Seu progresso</span>
                   <span className="font-mono text-sm font-semibold text-brand-gold">
                     {course.completedLessons}/{course.totalLessons} lições
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/20">
+                <div className="h-2 overflow-hidden rounded-full bg-secondary">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all duration-700",

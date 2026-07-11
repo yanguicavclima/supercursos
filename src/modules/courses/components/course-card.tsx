@@ -12,7 +12,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
     >
       <CourseCover title={course.title} coverImageUrl={course.coverImageUrl}>
         <div className="absolute top-3 left-3">
-          <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+          <span className="rounded-full bg-black/40 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
             {course.category}
           </span>
         </div>

@@ -36,12 +36,12 @@ export default function LoginPage() {
   const authUrl = googleClient.getAuthUrl();
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-brand-navy p-6">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-muted p-6">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center gap-3">
-          <Logomark variant="translucent" className="size-11 rounded-xl text-xl" />
-          <span className="font-heading text-xl font-bold tracking-tight text-white">
-            WattLearn<span className="text-brand-gold">House</span>
+          <Logomark variant="solid" className="size-11 rounded-xl text-xl" />
+          <span className="font-heading text-xl font-bold tracking-tight text-foreground">
+            Super<span className="text-brand-gold">cursos</span>
           </span>
         </div>
 

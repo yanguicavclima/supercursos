@@ -15,7 +15,7 @@ export function Logomark({
         className,
       )}
     >
-      W
+      S
     </span>
   );
 }

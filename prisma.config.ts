@@ -10,6 +10,9 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Migrate/introspect/seed need a direct (non-pooled) connection.
+    // Locally this is the same as DATABASE_URL; in production it's the
+    // Supabase direct connection string (DATABASE_URL is the pooled one).
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });

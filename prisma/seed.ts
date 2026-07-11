@@ -640,7 +640,7 @@ async function main() {
   const teacherData = {
     googleId: TEACHER_GOOGLE_ID,
     name: "Professor de Teste",
-    email: "professor.teste@wattlearn.dev",
+    email: "professor.teste@supercursos.dev",
     role: "teacher" as const,
   };
   const teacher = await prisma.user.upsert({
@@ -652,7 +652,7 @@ async function main() {
   const teacher2Data = {
     googleId: TEACHER2_GOOGLE_ID,
     name: "Outro Professor",
-    email: "outro.professor@wattlearn.dev",
+    email: "outro.professor@supercursos.dev",
     role: "teacher" as const,
   };
   await prisma.user.upsert({
@@ -664,7 +664,7 @@ async function main() {
   const adminData = {
     googleId: ADMIN_GOOGLE_ID,
     name: "Admin de Teste",
-    email: "admin.teste@wattlearn.dev",
+    email: "admin.teste@supercursos.dev",
     role: "admin" as const,
   };
   await prisma.user.upsert({
@@ -676,7 +676,7 @@ async function main() {
   const studentData = {
     googleId: STUDENT_GOOGLE_ID,
     name: "Aluno de Teste",
-    email: "aluno.teste@wattlearn.dev",
+    email: "aluno.teste@supercursos.dev",
     role: "student" as const,
   };
   const student = await prisma.user.upsert({
@@ -688,7 +688,7 @@ async function main() {
   const student2Data = {
     googleId: STUDENT2_GOOGLE_ID,
     name: "Aluno Sem Matrícula",
-    email: "aluno.sem.matricula@wattlearn.dev",
+    email: "aluno.sem.matricula@supercursos.dev",
     role: "student" as const,
   };
   await prisma.user.upsert({

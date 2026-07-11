@@ -32,7 +32,7 @@ export default async function CoursesPage() {
           </h1>
           <p className="max-w-xl text-base text-muted-foreground">
             Aprofunde suas habilidades em engenharia elétrica e automação com os cursos da
-            WattLearnHouse.
+            Supercursos.
           </p>
         </div>
 
