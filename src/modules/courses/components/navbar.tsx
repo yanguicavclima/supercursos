@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/modules/auth/auth.context";
+import { logOut } from "@/modules/auth/actions";
 import { Logomark } from "@/components/logomark";
+import { Button } from "@/components/ui/button";
 
 function initials(name: string) {
   return name
@@ -77,6 +79,16 @@ export function Navbar() {
                   {user.name}
                 </span>
               </div>
+              <form action={logOut}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground"
+                >
+                  Sair
+                </Button>
+              </form>
             </>
           )}
         </nav>

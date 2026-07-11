@@ -4,15 +4,16 @@ const SESSION_COOKIE_NAME = "session";
 const SESSION_DURATION = "7d";
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
-interface SessionPayload extends JWTPayload {
-  userId: string;
+interface SessionCookiePayload extends JWTPayload {
+  sessionId: string;
 }
 
 class SessionService {
   readonly cookieName = SESSION_COOKIE_NAME;
   readonly cookieMaxAge = SESSION_DURATION_MS / 1000;
+  readonly sessionDurationMs = SESSION_DURATION_MS;
 
-  async encrypt(payload: SessionPayload) {
+  async encrypt(payload: SessionCookiePayload) {
     return new SignJWT(payload)
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
@@ -26,7 +27,7 @@ class SessionService {
     }
 
     try {
-      const { payload } = await jwtVerify<SessionPayload>(
+      const { payload } = await jwtVerify<SessionCookiePayload>(
         token,
         this.secretKey(),
         { algorithms: ["HS256"] },

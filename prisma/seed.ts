@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -7,11 +8,8 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
-const TEACHER_GOOGLE_ID = "seed-teacher-google-id";
-const TEACHER2_GOOGLE_ID = "seed-teacher2-google-id";
-const STUDENT_GOOGLE_ID = "seed-student-google-id";
-const STUDENT2_GOOGLE_ID = "seed-student2-google-id";
-const ADMIN_GOOGLE_ID = "seed-admin-google-id";
+// Senha padrão para todos os usuários de seed — apenas para desenvolvimento local.
+const SEED_PASSWORD_HASH = bcrypt.hashSync("supercursos123", 10);
 
 const YOUTUBE_SAMPLE_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const COVER_A = "https://picsum.photos/id/1010/800/450";
@@ -638,61 +636,61 @@ async function recordQuizAttempt(
 
 async function main() {
   const teacherData = {
-    googleId: TEACHER_GOOGLE_ID,
+    passwordHash: SEED_PASSWORD_HASH,
     name: "Professor de Teste",
     email: "professor.teste@supercursos.dev",
     role: "teacher" as const,
   };
   const teacher = await prisma.user.upsert({
-    where: { googleId: TEACHER_GOOGLE_ID },
+    where: { email: teacherData.email },
     update: teacherData,
     create: teacherData,
   });
 
   const teacher2Data = {
-    googleId: TEACHER2_GOOGLE_ID,
+    passwordHash: SEED_PASSWORD_HASH,
     name: "Outro Professor",
     email: "outro.professor@supercursos.dev",
     role: "teacher" as const,
   };
   await prisma.user.upsert({
-    where: { googleId: TEACHER2_GOOGLE_ID },
+    where: { email: teacher2Data.email },
     update: teacher2Data,
     create: teacher2Data,
   });
 
   const adminData = {
-    googleId: ADMIN_GOOGLE_ID,
+    passwordHash: SEED_PASSWORD_HASH,
     name: "Admin de Teste",
     email: "admin.teste@supercursos.dev",
     role: "admin" as const,
   };
   await prisma.user.upsert({
-    where: { googleId: ADMIN_GOOGLE_ID },
+    where: { email: adminData.email },
     update: adminData,
     create: adminData,
   });
 
   const studentData = {
-    googleId: STUDENT_GOOGLE_ID,
+    passwordHash: SEED_PASSWORD_HASH,
     name: "Aluno de Teste",
     email: "aluno.teste@supercursos.dev",
     role: "student" as const,
   };
   const student = await prisma.user.upsert({
-    where: { googleId: STUDENT_GOOGLE_ID },
+    where: { email: studentData.email },
     update: studentData,
     create: studentData,
   });
 
   const student2Data = {
-    googleId: STUDENT2_GOOGLE_ID,
+    passwordHash: SEED_PASSWORD_HASH,
     name: "Aluno Sem Matrícula",
     email: "aluno.sem.matricula@supercursos.dev",
     role: "student" as const,
   };
   await prisma.user.upsert({
-    where: { googleId: STUDENT2_GOOGLE_ID },
+    where: { email: student2Data.email },
     update: student2Data,
     create: student2Data,
   });
