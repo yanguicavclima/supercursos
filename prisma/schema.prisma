@@ -12,6 +12,7 @@ enum UserRole {
   teacher
   admin
 }
+
 model User {
   id           String   @id @default(uuid())
   passwordHash String   @map("password_hash")
@@ -22,11 +23,12 @@ model User {
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   role         UserRole @default(student)
 
-  courses        Course[]
-  lessonProgress LessonProgress[]
-  quizAttempts   QuizAttempt[]
-  enrollments    Enrollment[]
-  session        Session?
+  courses             Course[]
+  lessonProgress      LessonProgress[]
+  quizAttempts        QuizAttempt[]
+  enrollments         Enrollment[]
+  session             Session?
+  passwordResetTokens PasswordResetToken[]
 
   @@map("users")
 }
@@ -42,15 +44,29 @@ model Session {
   @@map("sessions")
 }
 
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_password_reset_tokens_user_id")
+  @@map("password_reset_tokens")
+}
+
 model Course {
-  id            String      @id @default(uuid())
-  teacherId     String      @map("teacher_id")
+  id            String   @id @default(uuid())
+  teacherId     String   @map("teacher_id")
   title         String
   description   String?
   category      String
-  coverImageUrl String?     @map("cover_image_url")
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  coverImageUrl String?  @map("cover_image_url")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   teacher     User         @relation(fields: [teacherId], references: [id])
   modules     Module[]
@@ -61,10 +77,10 @@ model Course {
 }
 
 model Enrollment {
-  id          String   @id @default(uuid())
-  userId      String   @map("user_id")
-  courseId    String   @map("course_id")
-  enrolledAt  DateTime @default(now()) @map("enrolled_at") @db.Timestamptz(3)
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  courseId   String   @map("course_id")
+  enrolledAt DateTime @default(now()) @map("enrolled_at") @db.Timestamptz(3)
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -91,15 +107,15 @@ model Module {
 }
 
 model Lesson {
-  id              String   @id @default(uuid())
-  moduleId        String   @map("module_id")
-  title           String
-  content         String
-  order           Int
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id        String   @id @default(uuid())
+  moduleId  String   @map("module_id")
+  title     String
+  content   String
+  order     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  module   Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   progress LessonProgress[]
 
   @@index([moduleId], map: "idx_lessons_module_id")
@@ -120,11 +136,11 @@ model Quiz {
 }
 
 model QuizQuestion {
-  id           String @id @default(uuid())
-  quizId       String @map("quiz_id")
+  id           String   @id @default(uuid())
+  quizId       String   @map("quiz_id")
   question     String
   options      String[]
-  correctIndex Int    @map("correct_index")
+  correctIndex Int      @map("correct_index")
   explanation  String
   order        Int
 

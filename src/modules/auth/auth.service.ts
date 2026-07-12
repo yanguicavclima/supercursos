@@ -1,11 +1,13 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import prisma from "@/infra/database";
 import sessionService from "./session.service";
 
 const PASSWORD_HASH_ROUNDS = 12;
 export const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
 class AuthService {
   getCurrentUser = cache(async () => {
@@ -49,6 +51,10 @@ class AuthService {
     });
   }
 
+  async getUserByEmail(email: string) {
+    return prisma.user.findUnique({ where: { email } });
+  }
+
   async verifyCredentials(input: { email: string; password: string }) {
     const { email, password } = input;
 
@@ -82,6 +88,57 @@ class AuthService {
     }
 
     await prisma.session.delete({ where: { id: sessionId } }).catch(() => {});
+  }
+
+  async createPasswordResetToken(userId: string) {
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = await bcrypt.hash(token, PASSWORD_HASH_ROUNDS);
+    const expiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.deleteMany({
+        where: { userId, usedAt: null },
+      });
+      await tx.passwordResetToken.create({
+        data: { userId, tokenHash, expiresAt },
+      });
+    });
+
+    return token;
+  }
+
+  async consumePasswordResetToken(token: string, newPassword: string) {
+    const candidates = await prisma.passwordResetToken.findMany({
+      where: { usedAt: null, expiresAt: { gt: new Date() } },
+    });
+
+    let match: (typeof candidates)[number] | null = null;
+    for (const candidate of candidates) {
+      if (await bcrypt.compare(token, candidate.tokenHash)) {
+        match = candidate;
+        break;
+      }
+    }
+
+    if (!match) {
+      return null;
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, PASSWORD_HASH_ROUNDS);
+
+    const user = await prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.update({
+        where: { id: match.id },
+        data: { usedAt: new Date() },
+      });
+      await tx.session.deleteMany({ where: { userId: match.userId } });
+      return tx.user.update({
+        where: { id: match.userId },
+        data: { passwordHash },
+      });
+    });
+
+    return user;
   }
 }
 
