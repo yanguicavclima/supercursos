@@ -64,10 +64,16 @@ export default async function CourseDetailPage({
               </span>
             </div>
 
-            {!course.isEnrolled && (
+            {!course.isEnrolled && user.role !== "spectator" && (
               <div className="mt-5">
                 <EnrollButton courseId={course.id} />
               </div>
+            )}
+
+            {!course.isEnrolled && user.role === "spectator" && (
+              <p className="mt-5 text-sm text-muted-foreground">
+                Seu acesso está aguardando aprovação de um administrador.
+              </p>
             )}
 
             {course.progressPercent > 0 && (

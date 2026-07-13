@@ -22,6 +22,7 @@ export function Navbar() {
   const pathname = usePathname();
   const onCourses = pathname?.startsWith("/courses") ?? false;
   const onTeacher = pathname?.startsWith("/teacher") ?? false;
+  const onAdminUsers = pathname?.startsWith("/admin/users") ?? false;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -57,6 +58,20 @@ export function Navbar() {
               )}
             >
               {user?.role === "admin" ? "Todos os Cursos" : "Meus Cursos"}
+            </Link>
+          )}
+
+          {user?.role === "admin" && (
+            <Link
+              href="/admin/users"
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                onAdminUsers
+                  ? "bg-secondary text-brand-navy"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              Aprovações
             </Link>
           )}
 

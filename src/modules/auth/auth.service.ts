@@ -47,7 +47,7 @@ class AuthService {
     const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS);
 
     return prisma.user.create({
-      data: { name, email, passwordHash },
+      data: { name, email, passwordHash, role: "spectator" },
     });
   }
 

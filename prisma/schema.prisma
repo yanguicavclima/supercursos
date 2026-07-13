@@ -8,6 +8,7 @@ datasource db {
 }
 
 enum UserRole {
+  spectator
   student
   teacher
   admin

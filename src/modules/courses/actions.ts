@@ -14,6 +14,13 @@ export async function enrollInCourse(courseId: string): Promise<EnrollResult> {
     return { ok: false, error: "Sessão inválida." };
   }
 
+  if (user.role === "spectator") {
+    return {
+      ok: false,
+      error: "Seu acesso está aguardando aprovação de um administrador.",
+    };
+  }
+
   const course = await prisma.course.findUnique({
     where: { id: courseId },
     select: { id: true },
