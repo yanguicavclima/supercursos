@@ -35,6 +35,8 @@ model User {
   enrollments         Enrollment[]
   session             Session?
   passwordResetTokens PasswordResetToken[]
+  practiceQuestions   PracticeQuestion[]
+  simuladoAttempts    SimuladoAttempt[]
 
   @@map("users")
 }
@@ -190,6 +192,39 @@ model QuizAttempt {
   @@index([quizId], map: "idx_quiz_attempts_quiz_id")
   @@index([userId], map: "idx_quiz_attempts_user_id")
   @@map("quiz_attempts")
+}
+
+model PracticeQuestion {
+  id           String   @id @default(uuid())
+  teacherId    String   @map("teacher_id")
+  category     String
+  question     String
+  options      String[]
+  correctIndex Int      @map("correct_index")
+  explanation  String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  teacher User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId], map: "idx_practice_questions_teacher_id")
+  @@map("practice_questions")
+}
+
+model SimuladoAttempt {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  requestedCount    Int      @map("requested_count")
+  totalQuestions    Int      @map("total_questions")
+  score             Int
+  answers           Json
+  categoryBreakdown Json     @map("category_breakdown")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_simulado_attempts_user_id")
+  @@map("simulado_attempts")
 }
 
 model LessonProgress {

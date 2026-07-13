@@ -527,6 +527,120 @@ const COURSE_D: CourseSeed = {
 
 const COURSES: CourseSeed[] = [COURSE_A, COURSE_B, COURSE_C, COURSE_D];
 
+type PracticeQuestionSeed = {
+  id: string;
+  category: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+};
+
+// Questões avulsas (banco do simulado) — cobrem categorias sem curso associado
+// (Psicologia Educacional, Gestão escolar) além de reforçar categorias existentes.
+const PRACTICE_QUESTIONS: PracticeQuestionSeed[] = [
+  {
+    id: "99999999-0000-0000-0000-000000000001",
+    category: "Psicologia Educacional",
+    question: "Segundo Vygotsky, o que caracteriza a Zona de Desenvolvimento Proximal (ZDP)?",
+    options: [
+      "A distância entre o que o aluno faz sozinho e o que consegue fazer com ajuda de outra pessoa",
+      "O nível máximo de desenvolvimento cognitivo que um aluno pode atingir",
+      "A idade cronológica em que uma habilidade deve ser ensinada",
+      "O tempo de permanência do aluno em uma mesma série",
+    ],
+    correctIndex: 0,
+    explanation:
+      "A ZDP é a distância entre o desenvolvimento real (o que o aluno já faz sozinho) e o desenvolvimento potencial (o que consegue fazer com mediação de um adulto ou colega mais experiente).",
+  },
+  {
+    id: "99999999-0000-0000-0000-000000000002",
+    category: "Psicologia Educacional",
+    question: "O que Piaget chama de \"assimilação\" no processo de aprendizagem?",
+    options: [
+      "Incorporar uma nova informação a um esquema mental já existente",
+      "Memorizar um conteúdo sem relacioná-lo a nada",
+      "Reprovar um aluno por não atingir a média",
+      "Repetir um conteúdo várias vezes até decorá-lo",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Assimilação é o processo de incorporar uma nova experiência a uma estrutura cognitiva (esquema) que o indivíduo já possui.",
+  },
+  {
+    id: "99999999-0000-0000-0000-000000000003",
+    category: "Gestão escolar",
+    question: "Qual é a principal função do Projeto Político-Pedagógico (PPP) de uma escola?",
+    options: [
+      "Definir a identidade, os valores e as diretrizes pedagógicas da instituição, construídos coletivamente",
+      "Registrar apenas a grade de horários das turmas",
+      "Substituir o regimento interno da escola",
+      "Listar exclusivamente as normas disciplinares dos alunos",
+    ],
+    correctIndex: 0,
+    explanation:
+      "O PPP é o documento que define a identidade e as diretrizes pedagógicas da escola, elaborado de forma coletiva e participativa.",
+  },
+  {
+    id: "99999999-0000-0000-0000-000000000004",
+    category: "Gestão escolar",
+    question: "Na gestão democrática da escola pública, o Conselho Escolar tem principalmente a função de:",
+    options: [
+      "Participar das decisões pedagógicas, administrativas e financeiras junto à comunidade escolar",
+      "Substituir a diretoria na representação legal da escola",
+      "Definir sozinho o currículo, sem consulta a professores",
+      "Aplicar exclusivamente sanções disciplinares aos alunos",
+    ],
+    correctIndex: 0,
+    explanation:
+      "O Conselho Escolar é uma instância de gestão democrática, formado por representantes da comunidade escolar, que participa das decisões pedagógicas, administrativas e financeiras da escola.",
+  },
+  {
+    id: "99999999-0000-0000-0000-000000000005",
+    category: "Língua Portuguesa",
+    question: "Assinale a alternativa em que há um caso de regência nominal correta:",
+    options: [
+      "Ele tem aptidão para a música.",
+      "Ele tem aptidão a música.",
+      "Ele tem aptidão com a música.",
+      "Ele tem aptidão sobre a música.",
+    ],
+    correctIndex: 0,
+    explanation:
+      "\"Aptidão\" rege a preposição \"para\", formando \"aptidão para\" algo — regência nominal consagrada na norma-padrão.",
+  },
+  {
+    id: "99999999-0000-0000-0000-000000000006",
+    category: "BNCC",
+    question: "Na BNCC, as \"habilidades\" de cada componente curricular são identificadas por:",
+    options: [
+      "Um código alfanumérico que indica etapa, componente e número da habilidade",
+      "Apenas um número sequencial sem relação com a etapa",
+      "O nome do professor responsável pela disciplina",
+      "A cor da capa do livro didático adotado",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Cada habilidade da BNCC recebe um código alfanumérico (ex.: EF67LP08) que identifica etapa, componente curricular e número sequencial da habilidade.",
+  },
+];
+
+async function seedPracticeQuestion(teacherId: string, item: PracticeQuestionSeed) {
+  const data = {
+    teacherId,
+    category: item.category,
+    question: item.question,
+    options: item.options,
+    correctIndex: item.correctIndex,
+    explanation: item.explanation,
+  };
+  await prisma.practiceQuestion.upsert({
+    where: { id: item.id },
+    update: data,
+    create: { id: item.id, ...data },
+  });
+}
+
 async function seedCourse(teacherId: string, course: CourseSeed) {
   const courseData = {
     teacherId,
@@ -700,6 +814,10 @@ async function main() {
 
   for (const course of COURSES) {
     await seedCourse(teacher.id, course);
+  }
+
+  for (const practiceQuestion of PRACTICE_QUESTIONS) {
+    await seedPracticeQuestion(teacher.id, practiceQuestion);
   }
 
   // O aluno de teste está matriculado em todos os cursos seed — o "aluno sem

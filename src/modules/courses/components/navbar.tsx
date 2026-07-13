@@ -21,8 +21,10 @@ export function Navbar() {
   const user = useAuth();
   const pathname = usePathname();
   const onCourses = pathname?.startsWith("/courses") ?? false;
-  const onTeacher = pathname?.startsWith("/teacher") ?? false;
+  const onTeacher = pathname?.startsWith("/teacher/courses") ?? false;
+  const onPracticeQuestions = pathname?.startsWith("/teacher/practice-questions") ?? false;
   const onAdminUsers = pathname?.startsWith("/admin/users") ?? false;
+  const onSimulado = pathname?.startsWith("/simulado") ?? false;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -47,6 +49,20 @@ export function Navbar() {
             Cursos
           </Link>
 
+          {user && user.role !== "spectator" && (
+            <Link
+              href="/simulado"
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                onSimulado
+                  ? "bg-secondary text-brand-navy"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              Simulado
+            </Link>
+          )}
+
           {(user?.role === "teacher" || user?.role === "admin") && (
             <Link
               href="/teacher/courses"
@@ -58,6 +74,20 @@ export function Navbar() {
               )}
             >
               {user?.role === "admin" ? "Todos os Cursos" : "Meus Cursos"}
+            </Link>
+          )}
+
+          {(user?.role === "teacher" || user?.role === "admin") && (
+            <Link
+              href="/teacher/practice-questions"
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                onPracticeQuestions
+                  ? "bg-secondary text-brand-navy"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              Banco de Questões
             </Link>
           )}
 

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ClipboardList, ChevronRight } from "lucide-react";
 import authService from "@/modules/auth/auth.service";
 import coursesService from "@/modules/courses/courses.service";
 import { Navbar } from "@/modules/courses/components/navbar";
@@ -49,6 +51,26 @@ export default async function CoursesPage() {
             </div>
           ))}
         </div>
+
+        {user.role !== "spectator" && (
+          <Link
+            href="/simulado"
+            className="group mb-10 flex items-center justify-between gap-4 rounded-xl border border-brand-navy/20 bg-brand-navy/5 p-4 transition-colors hover:bg-brand-navy/10 sm:p-5"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-navy/10 text-brand-navy">
+                <ClipboardList className="size-4" />
+              </span>
+              <div>
+                <h2 className="font-heading text-sm font-bold text-foreground">Simulado</h2>
+                <p className="text-xs text-muted-foreground">
+                  Monte um simulado com questões de toda a plataforma e veja o que estudar mais.
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="size-4 shrink-0 text-brand-navy transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        )}
 
         <CourseCatalog courses={courses} />
       </main>
