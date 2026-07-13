@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import authService, { MIN_PASSWORD_LENGTH } from "./auth.service";
 import sessionService from "./session.service";
 import emailService from "@/modules/email/email.service";
+import { buildPasswordResetEmail } from "@/modules/email/templates/password-reset";
 
 export type AuthFormState = { error: string } | null;
 export type ForgotPasswordFormState = { message: string } | { error: string } | null;
@@ -94,13 +95,14 @@ export async function requestPasswordReset(
   if (user) {
     const token = await authService.createPasswordResetToken(user.id);
     const resetLink = `${process.env.APP_URL}/reset-password?token=${token}`;
+    const { subject, html, text } = buildPasswordResetEmail({ resetLink });
 
     await emailService
       .sendEmail({
         to: user.email,
-        subject: "Redefinição de senha - Supercursos",
-        html: `<p>Recebemos uma solicitação para redefinir sua senha.</p><p><a href="${resetLink}">Clique aqui para criar uma nova senha</a></p><p>Este link expira em 1 hora. Se você não solicitou isso, ignore este email.</p>`,
-        text: `Recebemos uma solicitação para redefinir sua senha. Acesse o link a seguir para criar uma nova senha (expira em 1 hora): ${resetLink}`,
+        subject,
+        html,
+        text,
       })
       .catch(() => {});
   }
