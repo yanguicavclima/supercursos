@@ -19,7 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LessonContent } from "./lesson-content";
+import {
+  LessonAttachmentManager,
+  type PendingAttachment,
+} from "./lesson-attachment-manager";
 import { createLesson, updateLesson } from "@/modules/courses/authoring-actions";
+import type { TeacherLessonAttachment } from "@/modules/courses/authoring.service";
+import type { LessonType } from "@/generated/prisma/client";
 import { cn } from "@/lib/utils";
 
 type Selection = { start: number; end: number };
@@ -58,7 +64,9 @@ type LessonEditorProps = {
   mode: "create" | "edit";
   lessonId?: string;
   initialTitle?: string;
+  initialType?: LessonType;
   initialContent?: string;
+  initialAttachments?: TeacherLessonAttachment[];
 };
 
 export function LessonEditor({
@@ -68,11 +76,16 @@ export function LessonEditor({
   mode,
   lessonId,
   initialTitle = "",
+  initialType = "content",
   initialContent = "",
+  initialAttachments = [],
 }: LessonEditorProps) {
   const router = useRouter();
   const [title, setTitle] = useState(initialTitle);
+  const [type, setType] = useState<LessonType>(initialType);
   const [content, setContent] = useState(initialContent);
+  const [pendingFiles, setPendingFiles] = useState<PendingAttachment[]>([]);
+  const [attachments, setAttachments] = useState<TeacherLessonAttachment[]>(initialAttachments);
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -152,12 +165,42 @@ export function LessonEditor({
 
   function handleSave() {
     setError(null);
-    startTransition(async () => {
-      const result =
-        mode === "create"
-          ? await createLesson(moduleId, { title, content })
-          : await updateLesson(lessonId!, { title, content });
 
+    if (!title.trim()) {
+      setError("Título é obrigatório.");
+      return;
+    }
+    if (type === "content" && !content.trim()) {
+      setError("Título e conteúdo são obrigatórios.");
+      return;
+    }
+    if (type === "media") {
+      const attachmentCount = mode === "create" ? pendingFiles.length : attachments.length;
+      if (attachmentCount === 0) {
+        setError("Anexe ao menos um arquivo para uma aula do tipo mídia.");
+        return;
+      }
+    }
+
+    startTransition(async () => {
+      if (mode === "create") {
+        const formData = new FormData();
+        formData.set("title", title);
+        formData.set("type", type);
+        formData.set("content", content);
+        for (const { file } of pendingFiles) {
+          formData.append("files", file);
+        }
+        const result = await createLesson(moduleId, formData);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        router.push(`/teacher/courses/${courseId}/modules/${moduleId}`);
+        return;
+      }
+
+      const result = await updateLesson(lessonId!, { title, type, content });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -207,67 +250,112 @@ export function LessonEditor({
         </Button>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
-      )}
-
-      <div className="flex lg:hidden">
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as "edit" | "preview")}>
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          Tipo de aula
+        </label>
+        <Tabs value={type} onValueChange={(value) => setType(value as LessonType)}>
           <TabsList>
-            <TabsTrigger value="edit">
-              <Pencil className="size-3.5" />
-              Editar
-            </TabsTrigger>
-            <TabsTrigger value="preview">
-              <Eye className="size-3.5" />
-              Visualizar
-            </TabsTrigger>
+            <TabsTrigger value="content">Conteúdo</TabsTrigger>
+            <TabsTrigger value="media">Mídia</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
-      <div className="grid flex-1 gap-4 lg:grid-cols-2 lg:items-start">
-        <div className={cn("flex flex-col gap-2", viewMode === "preview" && "hidden lg:flex")}>
-          <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted p-1.5">
-            {TOOLBAR_ITEMS.map((item) => (
-              <Button
-                key={item.action}
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={item.label}
-                title={item.label}
-                onClick={() => handleToolbarAction(item.action)}
-              >
-                <item.icon className="size-4" />
-              </Button>
-            ))}
-          </div>
-          <textarea
-            ref={textareaRef}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Escreva o conteúdo da aula em Markdown..."
-            className="min-h-[420px] w-full flex-1 resize-y rounded-xl border border-border bg-background p-4 font-mono text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
-        </div>
+      {error && (
+        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
+      )}
 
-        <div
-          className={cn(
-            "min-h-[420px] overflow-y-auto rounded-xl border border-border bg-card p-4",
-            viewMode === "edit" && "hidden lg:block",
-          )}
-        >
-          <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Prévia · {moduleTitle}
-          </p>
-          {content.trim() ? (
-            <LessonContent content={content} />
+      {type === "media" ? (
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              Descrição (opcional)
+            </label>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Um texto curto para acompanhar os arquivos anexados..."
+              className="min-h-[100px] w-full resize-y rounded-xl border border-border bg-background p-4 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            />
+          </div>
+
+          {mode === "create" ? (
+            <LessonAttachmentManager
+              mode="create"
+              files={pendingFiles}
+              onFilesChange={setPendingFiles}
+            />
           ) : (
-            <p className="text-sm text-muted-foreground">A prévia aparece aqui conforme você digita.</p>
+            <LessonAttachmentManager
+              mode="edit"
+              lessonId={lessonId!}
+              attachments={attachments}
+              onAttachmentsChange={setAttachments}
+            />
           )}
         </div>
-      </div>
+      ) : (
+        <>
+          <div className="flex lg:hidden">
+            <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as "edit" | "preview")}>
+              <TabsList>
+                <TabsTrigger value="edit">
+                  <Pencil className="size-3.5" />
+                  Editar
+                </TabsTrigger>
+                <TabsTrigger value="preview">
+                  <Eye className="size-3.5" />
+                  Visualizar
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="grid flex-1 gap-4 lg:grid-cols-2 lg:items-start">
+            <div className={cn("flex flex-col gap-2", viewMode === "preview" && "hidden lg:flex")}>
+              <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted p-1.5">
+                {TOOLBAR_ITEMS.map((item) => (
+                  <Button
+                    key={item.action}
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={item.label}
+                    title={item.label}
+                    onClick={() => handleToolbarAction(item.action)}
+                  >
+                    <item.icon className="size-4" />
+                  </Button>
+                ))}
+              </div>
+              <textarea
+                ref={textareaRef}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Escreva o conteúdo da aula em Markdown..."
+                className="min-h-[420px] w-full flex-1 resize-y rounded-xl border border-border bg-background p-4 font-mono text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+            </div>
+
+            <div
+              className={cn(
+                "min-h-[420px] overflow-y-auto rounded-xl border border-border bg-card p-4",
+                viewMode === "edit" && "hidden lg:block",
+              )}
+            >
+              <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Prévia · {moduleTitle}
+              </p>
+              {content.trim() ? (
+                <LessonContent content={content} />
+              ) : (
+                <p className="text-sm text-muted-foreground">A prévia aparece aqui conforme você digita.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

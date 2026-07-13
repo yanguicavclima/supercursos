@@ -13,6 +13,11 @@ enum UserRole {
   admin
 }
 
+enum LessonType {
+  content
+  media
+}
+
 model User {
   id           String   @id @default(uuid())
   passwordHash String   @map("password_hash")
@@ -107,19 +112,37 @@ model Module {
 }
 
 model Lesson {
-  id        String   @id @default(uuid())
-  moduleId  String   @map("module_id")
+  id        String     @id @default(uuid())
+  moduleId  String     @map("module_id")
   title     String
-  content   String
+  type      LessonType @default(content)
+  content   String?
   order     Int
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
+  module      Module             @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  attachments LessonAttachment[]
 
   @@index([moduleId], map: "idx_lessons_module_id")
   @@map("lessons")
+}
+
+model LessonAttachment {
+  id          String   @id @default(uuid())
+  lessonId    String   @map("lesson_id")
+  fileName    String   @map("file_name")
+  storagePath String   @map("storage_path")
+  mimeType    String   @map("mime_type")
+  sizeBytes   Int      @map("size_bytes")
+  order       Int
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId], map: "idx_lesson_attachments_lesson_id")
+  @@map("lesson_attachments")
 }
 
 model Quiz {

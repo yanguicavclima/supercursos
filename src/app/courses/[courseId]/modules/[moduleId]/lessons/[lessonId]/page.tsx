@@ -5,6 +5,7 @@ import coursesService from "@/modules/courses/courses.service";
 import { Navbar } from "@/modules/courses/components/navbar";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { LessonContent } from "@/modules/courses/components/lesson-content";
+import { LessonAttachments } from "@/modules/courses/components/lesson-attachments";
 import { LessonSidebarList } from "@/modules/courses/components/lesson-sidebar-list";
 import { LessonActionsBar } from "@/modules/courses/components/lesson-actions-bar";
 
@@ -76,7 +77,16 @@ export default async function LessonPage({
               <h1 className="mb-6 font-heading text-2xl leading-tight font-extrabold text-foreground sm:text-3xl">
                 {lesson.title}
               </h1>
-              <LessonContent content={lesson.content} />
+              {lesson.type === "media" ? (
+                <>
+                  {lesson.content?.trim() && (
+                    <LessonContent content={lesson.content} className="mb-6" />
+                  )}
+                  <LessonAttachments attachments={lesson.attachments} />
+                </>
+              ) : (
+                <LessonContent content={lesson.content ?? ""} />
+              )}
             </article>
 
             <aside className="hidden lg:block">

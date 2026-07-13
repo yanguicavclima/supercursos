@@ -1,5 +1,17 @@
 import prisma from "@/infra/database";
+import storageClient, { LESSON_ATTACHMENTS_BUCKET } from "@/infra/storage";
 import { computeCourseProgress, computeModulesProgress } from "./progress";
+
+const ATTACHMENT_SIGNED_URL_TTL_SECONDS = 300;
+
+export type LessonAttachmentView = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  order: number;
+  url: string | null;
+};
 
 export type CourseSummary = {
   id: string;
@@ -176,6 +188,7 @@ class CoursesService {
             quiz: { select: { id: true } },
           },
         },
+        attachments: { orderBy: { order: "asc" } },
       },
     });
     if (!lesson) {
@@ -187,6 +200,7 @@ class CoursesService {
       userId,
     );
     const progress = moduleProgress.find((m) => m.id === lesson.moduleId);
+    const unlocked = progress?.unlocked ?? false;
 
     const siblingLessons = lesson.module.lessons.map((sibling) => ({
       id: sibling.id,
@@ -202,14 +216,36 @@ class CoursesService {
         ? siblingLessons[currentIndex + 1]
         : null;
 
+    // Só gera URL assinada para quem já passou pelo gate de matrícula (`unlocked`)
+    // acima — evita chamadas ao Storage para uma tela que a página vai redirecionar.
+    const attachments: LessonAttachmentView[] = unlocked
+      ? await Promise.all(
+          lesson.attachments.map(async (attachment) => {
+            const { data } = await storageClient.storage
+              .from(LESSON_ATTACHMENTS_BUCKET)
+              .createSignedUrl(attachment.storagePath, ATTACHMENT_SIGNED_URL_TTL_SECONDS);
+            return {
+              id: attachment.id,
+              fileName: attachment.fileName,
+              mimeType: attachment.mimeType,
+              sizeBytes: attachment.sizeBytes,
+              order: attachment.order,
+              url: data?.signedUrl ?? null,
+            };
+          }),
+        )
+      : [];
+
     return {
       id: lesson.id,
       title: lesson.title,
+      type: lesson.type,
       content: lesson.content,
+      attachments,
       completed: completedLessonIds.has(lesson.id),
       course: lesson.module.course,
       module: { id: lesson.module.id, title: lesson.module.title },
-      unlocked: progress?.unlocked ?? false,
+      unlocked,
       siblingLessons,
       previousLessonId: previousLesson?.id ?? null,
       nextLessonId: nextLesson?.id ?? null,

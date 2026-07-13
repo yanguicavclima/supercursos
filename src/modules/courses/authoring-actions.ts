@@ -1,11 +1,15 @@
 "use server";
 
+import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import prisma from "@/infra/database";
 import authService from "@/modules/auth/auth.service";
-import type { User } from "@/generated/prisma/client";
+import type { LessonType, User } from "@/generated/prisma/client";
+import storageClient, { LESSON_ATTACHMENTS_BUCKET } from "@/infra/storage";
 import authoringService from "./authoring.service";
+import type { TeacherLessonAttachment } from "./authoring.service";
 import { isCourseCategory } from "./categories";
+import { validateAttachmentFile } from "./attachment-rules";
 
 export type AuthoringActionResult = { ok: true } | { ok: false; error: string };
 export type CreateCourseResult = { ok: true; courseId: string } | { ok: false; error: string };
@@ -14,6 +18,14 @@ export type CreateQuizResult = { ok: true; quizId: string } | { ok: false; error
 export type CreateQuizQuestionResult =
   | { ok: true; questionId: string }
   | { ok: false; error: string };
+export type UploadAttachmentResult =
+  | { ok: true; attachment: TeacherLessonAttachment }
+  | { ok: false; error: string };
+
+function buildAttachmentPath(lessonId: string, fileName: string): string {
+  const sanitized = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+  return `lessons/${lessonId}/${randomUUID()}-${sanitized}`;
+}
 
 export type QuizQuestionInput = {
   question: string;
@@ -150,7 +162,18 @@ export async function deleteCourse(courseId: string): Promise<AuthoringActionRes
     return { ok: false, error: "Você não tem permissão para excluir este curso." };
   }
 
+  const attachments = await prisma.lessonAttachment.findMany({
+    where: { lesson: { module: { courseId } } },
+    select: { storagePath: true },
+  });
+
   await prisma.course.delete({ where: { id: courseId } });
+  if (attachments.length > 0) {
+    await storageClient.storage
+      .from(LESSON_ATTACHMENTS_BUCKET)
+      .remove(attachments.map((attachment) => attachment.storagePath))
+      .catch(() => {});
+  }
 
   revalidatePath("/teacher/courses");
   revalidatePath("/courses");
@@ -217,7 +240,18 @@ export async function deleteModule(moduleId: string): Promise<AuthoringActionRes
     return { ok: false, error: "Você não tem permissão para excluir este módulo." };
   }
 
+  const attachments = await prisma.lessonAttachment.findMany({
+    where: { lesson: { moduleId } },
+    select: { storagePath: true },
+  });
+
   await prisma.module.delete({ where: { id: moduleId } });
+  if (attachments.length > 0) {
+    await storageClient.storage
+      .from(LESSON_ATTACHMENTS_BUCKET)
+      .remove(attachments.map((attachment) => attachment.storagePath))
+      .catch(() => {});
+  }
 
   revalidatePath(`/teacher/courses/${ownership.courseId}`);
   revalidatePath(`/courses/${ownership.courseId}`);
@@ -260,7 +294,7 @@ export async function reorderModule(
 
 export async function createLesson(
   moduleId: string,
-  input: { title: string; content: string },
+  formData: FormData,
 ): Promise<CreateLessonResult> {
   const user = await requireTeacher();
   if (!user) {
@@ -270,8 +304,28 @@ export async function createLesson(
   if (!ownership) {
     return { ok: false, error: "Você não tem permissão para editar este módulo." };
   }
-  if (!input.title.trim() || !input.content.trim()) {
+
+  const title = String(formData.get("title") ?? "");
+  const type: LessonType = formData.get("type") === "media" ? "media" : "content";
+  const content = String(formData.get("content") ?? "");
+  const files = formData.getAll("files").filter((entry): entry is File => entry instanceof File);
+
+  if (!title.trim()) {
+    return { ok: false, error: "Título é obrigatório." };
+  }
+  if (type === "content" && !content.trim()) {
     return { ok: false, error: "Título e conteúdo são obrigatórios." };
+  }
+  if (type === "media") {
+    if (files.length === 0) {
+      return { ok: false, error: "Anexe ao menos um arquivo para uma aula do tipo mídia." };
+    }
+    for (const file of files) {
+      const validationError = validateAttachmentFile(file);
+      if (validationError) {
+        return { ok: false, error: validationError };
+      }
+    }
   }
 
   const lastLesson = await prisma.lesson.findFirst({
@@ -282,11 +336,46 @@ export async function createLesson(
   const lesson = await prisma.lesson.create({
     data: {
       moduleId,
-      title: input.title.trim(),
-      content: input.content,
+      title: title.trim(),
+      type,
+      content: type === "content" ? content : content.trim() || null,
       order: (lastLesson?.order ?? 0) + 1,
     },
   });
+
+  if (type === "media") {
+    const uploadedPaths: string[] = [];
+    try {
+      for (const [index, file] of files.entries()) {
+        const path = buildAttachmentPath(lesson.id, file.name);
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const { error: uploadError } = await storageClient.storage
+          .from(LESSON_ATTACHMENTS_BUCKET)
+          .upload(path, buffer, { contentType: file.type });
+        if (uploadError) {
+          throw new Error(uploadError.message);
+        }
+        uploadedPaths.push(path);
+        await prisma.lessonAttachment.create({
+          data: {
+            lessonId: lesson.id,
+            fileName: file.name,
+            storagePath: path,
+            mimeType: file.type,
+            sizeBytes: file.size,
+            order: index,
+          },
+        });
+      }
+    } catch {
+      await storageClient.storage
+        .from(LESSON_ATTACHMENTS_BUCKET)
+        .remove(uploadedPaths)
+        .catch(() => {});
+      await prisma.lesson.delete({ where: { id: lesson.id } }).catch(() => {});
+      return { ok: false, error: "Falha ao enviar os arquivos anexados. Tente novamente." };
+    }
+  }
 
   revalidatePath(`/teacher/courses/${ownership.courseId}/modules/${moduleId}`);
   revalidatePath(`/courses/${ownership.courseId}`);
@@ -295,7 +384,7 @@ export async function createLesson(
 
 export async function updateLesson(
   lessonId: string,
-  input: { title: string; content: string },
+  input: { title: string; type: LessonType; content: string },
 ): Promise<AuthoringActionResult> {
   const user = await requireTeacher();
   if (!user) {
@@ -305,13 +394,26 @@ export async function updateLesson(
   if (!ownership) {
     return { ok: false, error: "Você não tem permissão para editar esta aula." };
   }
-  if (!input.title.trim() || !input.content.trim()) {
+  if (!input.title.trim()) {
+    return { ok: false, error: "Título é obrigatório." };
+  }
+  if (input.type === "content" && !input.content.trim()) {
     return { ok: false, error: "Título e conteúdo são obrigatórios." };
+  }
+  if (input.type === "media") {
+    const attachmentCount = await prisma.lessonAttachment.count({ where: { lessonId } });
+    if (attachmentCount === 0) {
+      return { ok: false, error: "Anexe ao menos um arquivo para uma aula do tipo mídia." };
+    }
   }
 
   await prisma.lesson.update({
     where: { id: lessonId },
-    data: { title: input.title.trim(), content: input.content },
+    data: {
+      title: input.title.trim(),
+      type: input.type,
+      content: input.type === "content" ? input.content : input.content.trim() || null,
+    },
   });
 
   revalidatePath(`/teacher/courses/${ownership.courseId}/modules/${ownership.moduleId}`);
@@ -319,6 +421,104 @@ export async function updateLesson(
     `/teacher/courses/${ownership.courseId}/modules/${ownership.moduleId}/lessons/${lessonId}`,
   );
   revalidatePath(`/courses/${ownership.courseId}`);
+  return { ok: true };
+}
+
+export async function uploadLessonAttachment(
+  lessonId: string,
+  formData: FormData,
+): Promise<UploadAttachmentResult> {
+  const user = await requireTeacher();
+  if (!user) {
+    return { ok: false, error: ACCESS_DENIED_ERROR };
+  }
+  const ownership = await requireLessonOwnership(lessonId, user);
+  if (!ownership) {
+    return { ok: false, error: "Você não tem permissão para editar esta aula." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { ok: false, error: "Nenhum arquivo enviado." };
+  }
+  const validationError = validateAttachmentFile(file);
+  if (validationError) {
+    return { ok: false, error: validationError };
+  }
+
+  const lastAttachment = await prisma.lessonAttachment.findFirst({
+    where: { lessonId },
+    orderBy: { order: "desc" },
+    select: { order: true },
+  });
+  const path = buildAttachmentPath(lessonId, file.name);
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const { error: uploadError } = await storageClient.storage
+    .from(LESSON_ATTACHMENTS_BUCKET)
+    .upload(path, buffer, { contentType: file.type });
+  if (uploadError) {
+    return { ok: false, error: "Falha ao enviar o arquivo. Tente novamente." };
+  }
+
+  try {
+    const attachment = await prisma.lessonAttachment.create({
+      data: {
+        lessonId,
+        fileName: file.name,
+        storagePath: path,
+        mimeType: file.type,
+        sizeBytes: file.size,
+        order: (lastAttachment?.order ?? 0) + 1,
+      },
+    });
+
+    revalidatePath(
+      `/teacher/courses/${ownership.courseId}/modules/${ownership.moduleId}/lessons/${lessonId}`,
+    );
+    return {
+      ok: true,
+      attachment: {
+        id: attachment.id,
+        fileName: attachment.fileName,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachment.sizeBytes,
+        order: attachment.order,
+      },
+    };
+  } catch {
+    await storageClient.storage
+      .from(LESSON_ATTACHMENTS_BUCKET)
+      .remove([path])
+      .catch(() => {});
+    return { ok: false, error: "Falha ao salvar o arquivo enviado. Tente novamente." };
+  }
+}
+
+export async function deleteLessonAttachment(attachmentId: string): Promise<AuthoringActionResult> {
+  const user = await requireTeacher();
+  if (!user) {
+    return { ok: false, error: ACCESS_DENIED_ERROR };
+  }
+  const ownership = await authoringService.resolveLessonAttachmentOwnership(attachmentId);
+  if (!ownership || (user.role !== "admin" && ownership.teacherId !== user.id)) {
+    return { ok: false, error: "Você não tem permissão para remover este arquivo." };
+  }
+
+  const attachment = await prisma.lessonAttachment.findUnique({
+    where: { id: attachmentId },
+    select: { storagePath: true },
+  });
+  await prisma.lessonAttachment.delete({ where: { id: attachmentId } });
+  if (attachment) {
+    await storageClient.storage
+      .from(LESSON_ATTACHMENTS_BUCKET)
+      .remove([attachment.storagePath])
+      .catch(() => {});
+  }
+
+  revalidatePath(
+    `/teacher/courses/${ownership.courseId}/modules/${ownership.moduleId}/lessons/${ownership.lessonId}`,
+  );
   return { ok: true };
 }
 
@@ -332,7 +532,20 @@ export async function deleteLesson(lessonId: string): Promise<AuthoringActionRes
     return { ok: false, error: "Você não tem permissão para excluir esta aula." };
   }
 
+  const attachments = await prisma.lessonAttachment.findMany({
+    where: { lessonId },
+    select: { storagePath: true },
+  });
+
+  // DB cascade (onDelete: Cascade em LessonAttachment) já remove os registros;
+  // o Storage não sabe disso sozinho, então os objetos precisam ser removidos aqui.
   await prisma.lesson.delete({ where: { id: lessonId } });
+  if (attachments.length > 0) {
+    await storageClient.storage
+      .from(LESSON_ATTACHMENTS_BUCKET)
+      .remove(attachments.map((attachment) => attachment.storagePath))
+      .catch(() => {});
+  }
 
   revalidatePath(`/teacher/courses/${ownership.courseId}/modules/${ownership.moduleId}`);
   revalidatePath(`/courses/${ownership.courseId}`);

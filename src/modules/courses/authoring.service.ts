@@ -1,4 +1,5 @@
 import prisma from "@/infra/database";
+import type { LessonType } from "@/generated/prisma/client";
 
 export type TeacherCourseSummary = {
   id: string;
@@ -46,16 +47,27 @@ export type TeacherModuleDetail = {
   quiz: TeacherQuiz | null;
 };
 
+export type TeacherLessonAttachment = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  order: number;
+};
+
 export type TeacherLessonDetail = {
   id: string;
   title: string;
-  content: string;
+  type: LessonType;
+  content: string | null;
   order: number;
   module: { id: string; title: string; courseId: string; courseTitle: string };
+  attachments: TeacherLessonAttachment[];
 };
 
 export type ModuleOwnership = { courseId: string; teacherId: string };
 export type LessonOwnership = { moduleId: string; courseId: string; teacherId: string };
+export type LessonAttachmentOwnership = LessonOwnership & { lessonId: string };
 export type QuizOwnership = { moduleId: string; courseId: string; teacherId: string };
 export type QuizQuestionOwnership = {
   quizId: string;
@@ -173,6 +185,7 @@ class AuthoringService {
         module: {
           include: { course: { select: { id: true, title: true, teacherId: true } } },
         },
+        attachments: { orderBy: { order: "asc" } },
       },
     });
     if (!lesson || (role !== "admin" && lesson.module.course.teacherId !== teacherId)) {
@@ -182,6 +195,7 @@ class AuthoringService {
     return {
       id: lesson.id,
       title: lesson.title,
+      type: lesson.type,
       content: lesson.content,
       order: lesson.order,
       module: {
@@ -190,6 +204,13 @@ class AuthoringService {
         courseId: lesson.module.course.id,
         courseTitle: lesson.module.course.title,
       },
+      attachments: lesson.attachments.map((attachment) => ({
+        id: attachment.id,
+        fileName: attachment.fileName,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachment.sizeBytes,
+        order: attachment.order,
+      })),
     };
   }
 
@@ -227,6 +248,32 @@ class AuthoringService {
       moduleId: lesson.moduleId,
       courseId: lesson.module.courseId,
       teacherId: lesson.module.course.teacherId,
+    };
+  }
+
+  async resolveLessonAttachmentOwnership(
+    attachmentId: string,
+  ): Promise<LessonAttachmentOwnership | null> {
+    const attachment = await prisma.lessonAttachment.findUnique({
+      where: { id: attachmentId },
+      select: {
+        lessonId: true,
+        lesson: {
+          select: {
+            moduleId: true,
+            module: { select: { courseId: true, course: { select: { teacherId: true } } } },
+          },
+        },
+      },
+    });
+    if (!attachment) {
+      return null;
+    }
+    return {
+      lessonId: attachment.lessonId,
+      moduleId: attachment.lesson.moduleId,
+      courseId: attachment.lesson.module.courseId,
+      teacherId: attachment.lesson.module.course.teacherId,
     };
   }
 

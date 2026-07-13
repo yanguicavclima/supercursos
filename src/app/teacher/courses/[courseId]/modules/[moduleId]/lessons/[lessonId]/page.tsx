@@ -47,7 +47,9 @@ export default async function EditLessonPage({
           moduleTitle={lesson.module.title}
           lessonId={lesson.id}
           initialTitle={lesson.title}
-          initialContent={lesson.content}
+          initialType={lesson.type}
+          initialContent={lesson.content ?? ""}
+          initialAttachments={lesson.attachments}
         />
       </main>
     </div>
